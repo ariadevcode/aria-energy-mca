@@ -5,12 +5,12 @@
   <img src="assets/banner-light.png" alt="Aria Energy MCA, the Mercatura miner of AriaPool" width="100%">
 </picture>
 
-**The Mercatura (MCA) miner of AriaPool. NVIDIA GPUs and x86-64 CPUs in one program, Linux and HiveOS.**
+**The Mercatura (MCA) miner of AriaPool. NVIDIA GPUs and x86-64 CPUs in one program, Linux, Windows and HiveOS.**
 
-[AriaPool MCA](https://pool.ariabrain.com/mca.html) | [Discord](https://discord.gg/7M966hHqfQ) | Linux x86-64 and HiveOS | binaries only
+[AriaPool MCA](https://pool.ariabrain.com/mca.html) | [Discord](https://discord.gg/7M966hHqfQ) | Linux x86-64, Windows and HiveOS | binaries only
 
 Aria Energy MCA mines Mercatura (MCA), whose proof of work is MercaHash V2, on NVIDIA GPUs and on the CPU at the
-same time. It is developed by the AriaPool team. This repository publishes the Linux and HiveOS builds.
+same time. It is developed by the AriaPool team. This repository publishes the Linux, Windows and HiveOS builds.
 
 ## Table of contents
 - [Highlights](#highlights)
@@ -51,6 +51,7 @@ recomputed on the CPU, shares accepted on AriaPool MCA). "-" = not measured with
 | RTX 5090 (575 W limit, card driving a screen) | - | 33.6 kH/s, about 447 W |
 | RTX 5080 (360 W limit) | 20.7 kH/s, about 244 W | 19.2 kH/s, about 248 W |
 | RTX 5080 (300 W limit, 10 cards) | - | 19.0 to 19.6 kH/s, 228 to 264 W |
+| RTX 5080 under Windows 11 (driver 610.88) | 17.5 to 17.8 kH/s | - |
 | RTX 4090 (450 W limit) | 21.6 kH/s | 21.5 kH/s |
 | A100 PCIe 40 GB | 24.9 kH/s | not supported |
 | RTX 4070 Ti | - | 11.3 kH/s |
@@ -69,13 +70,15 @@ CPU, the default thread count (8 threads on a 9950X3D) gives about twice the has
 |---|---|
 | `aria-energy-mca-v<version>-linux-x86_64.tar.gz` | the miner, `run.sh`, README |
 | `aria-energy-mca-<version>.tar.gz` | the HiveOS package (custom miner) |
-| `SHA256SUMS.txt` | SHA-256 checksums of both archives |
+| `aria-energy-mca-v<version>-windows-x86_64.zip` | the miner for Windows, `run.bat`, README (from 1.1.0) |
+| `SHA256SUMS.txt` | SHA-256 checksums of the Linux and HiveOS archives |
+| `SHA256SUMS-windows.txt` | SHA-256 checksum of the Windows archive |
 
 The files are in the [releases](../../releases) of this repository and on the
 [AriaPool MCA page](https://pool.ariabrain.com/mca.html).
 
 ## Requirements
-- Linux x86-64: Ubuntu 20.04 or newer, Debian, HiveOS.
+- Linux x86-64: Ubuntu 20.04 or newer, Debian, HiveOS. Or Windows 10 or 11, 64-bit.
 - GPU mining: an NVIDIA GeForce RTX 30, 40 or 50 series card, or an A100, and the NVIDIA driver 580 or newer.
 - CPU mining: any x86-64 processor (AVX-512 is used when present), 16 MiB of RAM per thread.
 - A Mercatura address (mca1...).
@@ -95,6 +98,11 @@ Choose what mines:
 ./run.sh --address mca1YOUR_ADDRESS --worker rig1 --mode cpu        # CPU only (--cpu-threads N sets the threads)
 ```
 One process mines every card of the rig and the CPU.
+
+Windows: extract the zip, open a command prompt in the folder and run
+`run.bat --address mca1YOUR_ADDRESS --worker rig1` (same options). Windows keeps part of the card memory for itself, so a
+card holds fewer hashes in flight than under Linux: an RTX 5080 gives about 17.5 kH/s under Windows and 20.7 kH/s under
+Linux. The miner is not signed: the first start may show a SmartScreen warning ("More info", then "Run anyway").
 
 ## HiveOS
 In a new flight sheet:
