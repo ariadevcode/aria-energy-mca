@@ -31,27 +31,35 @@ same time. It is developed by the AriaPool team. This repository publishes the L
   the cards only, `--mode cpu` on the CPU only.
 - **Never a wrong share.** Every share found by a card is computed again on the CPU before it is sent. `--selftest`
   checks the CPU and every card against reference vectors.
-- **GPU code for each generation.** Native code for the RTX 30, 40 and 50 series. On a card without a display the
-  miner runs one persistent kernel. On a card that drives a screen it switches to short launches by itself.
+- **GPU code for each generation.** Native code for the RTX 30, 40 and 50 series and the A100. The miner runs one
+  persistent kernel on every card that has no active screen, and switches to short launches by itself on a card that
+  drives a screen.
+- **Paged scratchpad on the RTX 50 series.** Memory pages are handed from hash to hash while they mine, so more hashes
+  fit in the same memory: +8 % on an RTX 5080 and +5 % on an RTX 5090 compared with version 1.0.0.
 - **CPU threads placed by cache.** By default one thread per 16 MiB of L3 cache, pinned to physical cores, with
   AVX-512 when the processor has it. On the processors measured below this is faster than using every thread.
 - **Nothing to install.** The CUDA runtime is built into the miner. GPU mining only needs the NVIDIA driver.
 - **Ready for HiveOS and monitoring.** A HiveOS package and a JSON stats file (`--stats-file`).
 
 ## Benchmarks
-Measured on December 1, 2026 with version 1.0.0, mining on AriaPool MCA (hashrate printed by the miner).
+Measured on December 1, 2026, the same card for both versions (hashrate printed by the miner, every GPU solution
+recomputed on the CPU, shares accepted on AriaPool MCA). "-" = not measured with this version.
 
-| Hardware | Hashrate | Power draw |
+| Hardware | 1.1.0 | 1.0.0 |
 |---|---|---|
-| RTX 5090 (575 W limit, card driving a screen) | 33.6 kH/s | about 447 W |
-| RTX 5080 (300 W limit, 10 cards) | 19.0 to 19.6 kH/s | 228 to 264 W |
-| RTX 5080 (360 W limit) | 19.2 kH/s | about 248 W |
-| RTX 4070 Ti | 11.3 kH/s | |
-| RTX 3080 10 GB (220 W limit) | 8.7 kH/s | about 193 W |
-| Ryzen 9 9950X3D, CPU only | 3.0 kH/s | |
-| Ryzen 9 9950X3D, while two GPUs mine on the same rig | 2.5 to 2.8 kH/s | |
-| Ryzen 9 7950X3D, while two GPUs mine on the same rig | 1.7 kH/s | |
-| RTX 5080 + Ryzen 9 9950X3D, `--mode both` | 22.2 kH/s | |
+| RTX 5090 (500 W limit, no screen) | 27.0 kH/s | 25.6 kH/s |
+| RTX 5090 (575 W limit, card driving a screen) | - | 33.6 kH/s, about 447 W |
+| RTX 5080 (360 W limit) | 20.7 kH/s, about 244 W | 19.2 kH/s, about 248 W |
+| RTX 5080 (300 W limit, 10 cards) | - | 19.0 to 19.6 kH/s, 228 to 264 W |
+| RTX 4090 (450 W limit) | 21.6 kH/s | 21.5 kH/s |
+| A100 PCIe 40 GB | 24.9 kH/s | not supported |
+| RTX 4070 Ti | - | 11.3 kH/s |
+| RTX 3080 (320 W limit) | 10.3 kH/s | 10.2 kH/s |
+| RTX 3080 10 GB (220 W limit) | - | 8.7 kH/s, about 193 W |
+| Ryzen 9 9950X3D, CPU only | same CPU code | 3.0 kH/s |
+| Ryzen 9 9950X3D, while two GPUs mine on the same rig | same CPU code | 2.5 to 2.8 kH/s |
+| Ryzen 9 7950X3D, while two GPUs mine on the same rig | same CPU code | 1.7 kH/s |
+| RTX 5080 + Ryzen 9 9950X3D, `--mode both` | - | 22.2 kH/s |
 
 MercaHash V2 is limited by memory bandwidth: on an RTX 5080 a power limit above 300 W does not add hashrate. On the
 CPU, the default thread count (8 threads on a 9950X3D) gives about twice the hashrate of 30 threads.
@@ -68,7 +76,7 @@ The files are in the [releases](../../releases) of this repository and on the
 
 ## Requirements
 - Linux x86-64: Ubuntu 20.04 or newer, Debian, HiveOS.
-- GPU mining: an NVIDIA GeForce RTX 30, 40 or 50 series card and the NVIDIA driver 580 or newer.
+- GPU mining: an NVIDIA GeForce RTX 30, 40 or 50 series card, or an A100, and the NVIDIA driver 580 or newer.
 - CPU mining: any x86-64 processor (AVX-512 is used when present), 16 MiB of RAM per thread.
 - A Mercatura address (mca1...).
 
